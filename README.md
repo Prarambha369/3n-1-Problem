@@ -1,14 +1,17 @@
 # Collatz Conjecture or 3n-1-Problem
 
+# Build and run
+```
+gcc CollatzConjecture.c -o collatz
+./collatz
+```
+
 # Header Files
 ```
 #include <stdio.h>
-#include <conio.h>
 ```
 
 `#include <stdio.h>`: This header file is necessary for input and output functions like printf and scanf1.
-
-`#include <conio.h>`: This header file is used for console input/output functions like getch2.
 
 # Main Function
 ```
@@ -56,14 +59,11 @@ int main() {
 `c++;`: Increments the counter c by 1.
 
 # Output
-    printf("It took %d attempts!", c);
-    getch();
+    printf("It took %d attempts!\n", c);
     return 0;                                                                                                                                                                                                                                                                  
          }
 
-`printf("It took %d attempts!", c);`: Prints the total number of attempts it took to reduce a to 1.
-
-`getch();`: Waits for a key press before closing the console window2.
+`printf("It took %d attempts!\n", c);`: Prints the total number of attempts it took to reduce a to 1.
 
 `return 0;`: Ends the main function and returns 0 to the operating system, indicating successful execution.
 This program essentially implements the Collatz conjecture, which is a sequence defined as follows: start with any positive integer ( n ). Then each term is obtained from the previous term as follows: if the previous term is even, the next term is one half of the previous term. If the previous term is odd, the next term is 3 times the previous term plus 1. The conjecture is that no matter what value of ( n ), the sequence will always reach 1.
