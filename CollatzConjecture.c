@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <conio.h>
 
 int main()
 {
@@ -20,8 +19,7 @@ int main()
         a = n;
         c++;
     }
-    printf("It took %d attempts!", c);
-    getch();
+    printf("It took %d attempts!\n", c);
 
     return 0;
 }
