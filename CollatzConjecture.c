@@ -1,14 +1,26 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+#include <ctype.h>
 #include <limits.h>
 
 int main()
 {
+    char line[64], *end;
     long long input;
     unsigned long long a, n;
     int c = 0;
 
     printf("Enter an Integer Number: ");
-    if (scanf("%lld", &input) != 1 || input < 1) {
+    /* Read the whole line so "1.5" or "6abc" is refused, not read as 1 or 6. */
+    if (!fgets(line, sizeof line, stdin)) {
+        printf("Please enter a whole number of 1 or more.\n");
+        return 1;
+    }
+    errno = 0;
+    input = strtoll(line, &end, 10);
+    while (isspace((unsigned char)*end)) end++;
+    if (end == line || *end != '\0' || errno == ERANGE || input < 1) {
         printf("Please enter a whole number of 1 or more.\n");
         return 1;
     }

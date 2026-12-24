@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
 
@@ -21,6 +24,8 @@ jobs:
         # 113383 passes 2^31 on the way; the count must still be right
         echo 113383 | ./collatz | grep -q "It took 247 attempts!"
         # bad input is refused instead of running on a random number
-        ! echo abc | ./collatz
-        echo abc | ./collatz | grep -q "Please enter a whole number"
-        ! echo 0 | ./collatz
+        # "! cmd" does not stop a bash -e step, so fail explicitly
+        for bad in abc 0 -5 1.5 6abc 99999999999999999999; do
+          if echo "$bad" | ./collatz; then echo "accepted $bad"; exit 1; fi
+          echo "$bad" | ./collatz | grep -q "Please enter a whole number"
+        done

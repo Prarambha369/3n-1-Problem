@@ -9,9 +9,15 @@ gcc CollatzConjecture.c -o collatz
 # Header Files
 ```
 #include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
+#include <ctype.h>
+#include <limits.h>
 ```
 
-`#include <stdio.h>`: This header file is necessary for input and output functions like printf and scanf1.
+`#include <stdio.h>`: This header file is necessary for input and output functions like printf and fgets.
+
+`stdlib.h`, `errno.h` and `ctype.h` give `strtoll`, `errno` and `isspace` for checking the input; `limits.h` gives `ULLONG_MAX` for the overflow check.
 
 # Main Function
 ```
@@ -26,7 +32,15 @@ int main() {
 
 # Input
     printf("Enter an Integer Number: ");
-    if (scanf("%lld", &input) != 1 || input < 1) {
+    /* Read the whole line so "1.5" or "6abc" is refused, not read as 1 or 6. */
+    if (!fgets(line, sizeof line, stdin)) {
+        printf("Please enter a whole number of 1 or more.\n");
+        return 1;
+    }
+    errno = 0;
+    input = strtoll(line, &end, 10);
+    while (isspace((unsigned char)*end)) end++;
+    if (end == line || *end != '\0' || errno == ERANGE || input < 1) {
         printf("Please enter a whole number of 1 or more.\n");
         return 1;
     }
@@ -34,7 +48,7 @@ int main() {
 
 `printf("Enter an Integer Number: ");`: Prompts the user to enter an integer.
 
-`scanf("%lld", &input)`: Reads the number. If it is not a number, or is less than 1, the program says so and stops. Before each `3n + 1` step it also stops if the result would not fit, instead of printing wrong numbers.
+`fgets` and `strtoll`: Read the whole line and turn it into a number. If the line is not exactly one whole number (so `abc`, `1.5` and `6abc` are refused), is too large, or is less than 1, the program says so and stops. Before each `3n + 1` step it also stops if the result would not fit, instead of printing wrong numbers.
 
 # Loop and Conditions
   
@@ -45,6 +59,10 @@ int main() {
             printf("%llu\n", n);
         }
         else {
+            if (a > (ULLONG_MAX - 1) / 3) {
+                printf("The numbers got too big to count exactly.\n");
+                return 1;
+            }
             n = (a * 3) + 1;
             printf("%llu\n", n);
         }
