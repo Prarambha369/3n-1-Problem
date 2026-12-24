@@ -6,14 +6,26 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
 
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: build
       run: gcc -Wall -Wextra -Werror -o collatz CollatzConjecture.c
     - name: run
-      run: echo 6 | ./collatz | grep -q "It took 8 attempts!"
+      run: |
+        echo 6 | ./collatz | grep -q "It took 8 attempts!"
+        # 113383 passes 2^31 on the way; the count must still be right
+        echo 113383 | ./collatz | grep -q "It took 247 attempts!"
+        # bad input is refused instead of running on a random number
+        # "! cmd" does not stop a bash -e step, so fail explicitly
+        for bad in abc 0 -5 1.5 6abc 99999999999999999999; do
+          if echo "$bad" | ./collatz; then echo "accepted $bad"; exit 1; fi
+          echo "$bad" | ./collatz | grep -q "Please enter a whole number"
+        done
