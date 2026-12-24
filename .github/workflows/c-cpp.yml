@@ -12,8 +12,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: build
       run: gcc -Wall -Wextra -Werror -o collatz CollatzConjecture.c
     - name: run
-      run: echo 6 | ./collatz | grep -q "It took 8 attempts!"
+      run: |
+        echo 6 | ./collatz | grep -q "It took 8 attempts!"
+        # 113383 passes 2^31 on the way; the count must still be right
+        echo 113383 | ./collatz | grep -q "It took 247 attempts!"
+        # bad input is refused instead of running on a random number
+        ! echo abc | ./collatz
+        echo abc | ./collatz | grep -q "Please enter a whole number"
+        ! echo 0 | ./collatz
